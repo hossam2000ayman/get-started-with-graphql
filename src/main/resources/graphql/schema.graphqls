@@ -1,0 +1,133 @@
+"""
+Root operation types:
+- Query:    fetch data
+- Mutation: modify data
+- Subscription: listen for updates
+"""
+schema {
+    query: Query
+    mutation: Mutation
+    subscription: Subscription
+}
+
+# ----------------------------
+#            QUERIES
+# ----------------------------
+type Query {
+    allBooks(
+        filter: BookFilter
+        pagination: Pagination
+        sort: BookSort
+    ): [Book]
+
+    bookById(id: ID!): Book
+
+    allAuthors: [Author]
+    authorById(id: ID!): Author
+}
+
+# ----------------------------
+#           MUTATIONS
+# ----------------------------
+type Mutation {
+    createBook(input: CreateBookInput!): Book
+    updateBook(id: ID!, input: UpdateBookInput!): Book
+    deleteBook(id: ID!): Boolean
+
+    createAuthor(input: CreateAuthorInput!): Author
+    updateAuthor(id: ID!, input: UpdateAuthorInput!): Author
+    deleteAuthor(id: ID!): Boolean
+}
+
+# ----------------------------
+#        SUBSCRIPTIONS
+# ----------------------------
+type Subscription {
+    bookAdded: Book
+    bookUpdated: Book
+    bookDeleted: ID
+}
+
+# ----------------------------
+#       DOMAIN OBJECTS
+# ----------------------------
+type Book {
+    id: ID!
+    title: String
+    pages: Int
+    rating: Rating
+    author: Author
+}
+
+type Author {
+    id: ID!
+    firstName: String
+    lastName: String
+    books: [Book]
+}
+
+# ----------------------------
+#          ENUMS
+# ----------------------------
+enum Rating {
+    ONE_STAR
+    TWO_STAR
+    THREE_STAR
+    FOUR_STAR
+    FIVE_STAR
+}
+
+enum SortDirection {
+    ASC
+    DESC
+}
+
+enum BookSortField {
+    TITLE
+    PAGES
+    RATING
+}
+
+# ----------------------------
+#          INPUT TYPES
+# ----------------------------
+input Pagination {
+    page: Int = 0
+    size: Int = 10
+}
+
+input BookSort {
+    field: BookSortField!
+    direction: SortDirection = ASC
+}
+
+input BookFilter {
+    rating: Rating
+    minPages: Int
+    maxPages: Int
+    titleContains: String
+}
+
+input CreateBookInput {
+    title: String!
+    pages: Int!
+    rating: Rating!
+    authorId: ID!
+}
+
+input UpdateBookInput {
+    title: String
+    pages: Int
+    rating: Rating
+    authorId: ID
+}
+
+input CreateAuthorInput {
+    firstName: String!
+    lastName: String!
+}
+
+input UpdateAuthorInput {
+    firstName: String
+    lastName: String
+}
